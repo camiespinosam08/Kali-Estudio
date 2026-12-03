@@ -1,0 +1,9 @@
+{
+  "name": "Kali Estudio",
+  "short_name": "Kali",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf8fd",
+  "theme_color": "#7b61b8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
