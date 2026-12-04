@@ -78,7 +78,7 @@ async function aClases() {
   const mine = Object.fromEntries((rs.data || []).map(r => [r.clase_id, r])), list = cl.data || [], m = mb.data?.[0];
   const keys = [...new Set(list.map(c => dk(c.inicio)))]; if (S.day >= keys.length) S.day = 0;
   return `<div class="hero"><div class="m">Hola, ${esc(P.nombre.split(' ')[0] || '')}${m ? ' · ' + esc(m.planes?.nombre) + ' · vence el ' + m.vence.split('-').reverse().join('/') : ' · sin plan vigente'}</div>
-  <b>${cr.data ?? 0}</b> clases disponibles<div class="m">Se descuentan al asistir; las reservadas pendientes ya están restadas.</div></div>
+  ${(cr.data ?? 0) >= 500 ? '<b>∞</b> clases ilimitadas' : `<b>${cr.data ?? 0}</b> clases disponibles`}<div class="m">Se descuentan al asistir; las reservadas pendientes ya están restadas.</div></div>
   <div class="tabs">${keys.map((k, i) => { const c = list.find(x => dk(x.inicio) === k); return `<button class="${S.day === i ? 'on' : ''}" onclick="S.day=${i};R()">${fmt(c.inicio, { weekday: 'short' })}<small>${fmt(c.inicio, { day: 'numeric' })}</small></button>`; }).join('')}</div>
   ${keys.length ? list.filter(c => dk(c.inicio) === keys[S.day]).map(c => card(c, mine[c.id])).join('') : '<p class="m">Todavía no hay clases publicadas.</p>'}`;
 }
@@ -118,7 +118,7 @@ async function mAlumnas() {
   (mv.data || []).forEach(m => { if (m.membresias && m.membresias.vence >= hoy()) saldo[m.alumna_id] = (saldo[m.alumna_id] || 0) + m.cantidad; });
   (mb.data || []).forEach(m => { if (!vence[m.alumna_id] || m.vence > vence[m.alumna_id]) vence[m.alumna_id] = m.vence; });
   return `<h2>Personas</h2><div class="c ov"><table><tr><th>Nombre</th><th>Plan</th><th>Saldo</th><th>Rol</th></tr>${(ps.data || []).map(p => { const ok = (saldo[p.id] || 0) > 0 && vence[p.id];
-    return `<tr><td>${esc(p.nombre)}<br><span class="m">${esc(p.telefono || '')}</span></td><td><span class="tag ${ok ? 'ok' : 'wa'}">${ok ? 'Activa' : 'Sin plan'}</span>${vence[p.id] ? '<br><span class="m">vence ' + vence[p.id].split('-').reverse().join('/') + '</span>' : ''}</td><td>${saldo[p.id] || 0}</td>
+    return `<tr><td>${esc(p.nombre)}<br><span class="m">${esc(p.telefono || '')}</span></td><td><span class="tag ${ok ? 'ok' : 'wa'}">${ok ? 'Activa' : 'Sin plan'}</span>${vence[p.id] ? '<br><span class="m">vence ' + vence[p.id].split('-').reverse().join('/') + '</span>' : ''}</td><td>${(saldo[p.id] || 0) >= 500 ? '∞' : (saldo[p.id] || 0)}</td>
     <td><select onchange="setRol('${p.id}',this.value)">${['alumna', 'profesora', 'admin'].map(r => `<option ${p.rol === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td></tr>`; }).join('')}</table></div>`;
 }
 async function mPagos() {
