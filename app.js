@@ -33,11 +33,11 @@ async function registrar() {
   if (data.session) init(); else toast('Revisá tu correo para confirmar la cuenta y luego ingresá.');
 }
 const salir = () => db.auth.signOut();
-const vLogin = () => `<h1>Kali Estudio</h1><p class="m">${S.reg ? 'Creá tu cuenta' : 'Ingresá a tu cuenta'}</p><div class="c">
+const vLogin = () => `<div class="glass"><img class="logo" src="logo.png" alt="Kali Estudio"><p class="wel">${S.reg ? 'Creá tu cuenta en <b>Kali Estudio</b>' : 'Ingresá a <b>Kali Estudio</b>'}</p><div class="lf">
 ${S.reg ? '<label>Nombre y apellido</label><input id="nom"><label>Teléfono</label><input id="tel" type="tel">' : ''}
 <label>Correo</label><input id="em" type="email"><label>Contraseña</label><input id="pw" type="password">
 <p><button class="btn" onclick="${S.reg ? 'registrar()' : 'entrar()'}">${S.reg ? 'Crear cuenta' : 'Ingresar'}</button></p>
-<p><button class="btn s" onclick="S.reg=!S.reg;R()">${S.reg ? 'Ya tengo cuenta' : 'Crear cuenta nueva'}</button></p></div>`;
+<p><button class="btn s" onclick="S.reg=!S.reg;R()">${S.reg ? 'Ya tengo cuenta' : 'Crear cuenta nueva'}</button></p></div></div>`;
 
 // ---------- acciones ----------
 const reservar = id => call('reservar_clase', { p_clase: id }, '¡Listo! Revisá tu reserva en Mis reservas.');
@@ -150,6 +150,7 @@ const TABS = { alumna: [['clases', 'Clases', aClases], ['mis', 'Mis reservas', a
   admin: [['agenda', 'Agenda', mAgenda], ['alumnas', 'Personas', mAlumnas], ['pagos', 'Pagos', mPagos], ['crear', 'Clases', mCrear], ['reglas', 'Reglas', mReglas]] };
 async function R() {
   try {
+    document.body.classList.toggle('login', !U);
     if (!U) { app.innerHTML = vLogin(); return; }
     if (!P) { app.innerHTML = '<p class="m">No se encontró tu perfil.</p><button class="btn s" onclick="salir()">Salir</button>'; return; }
     const tabs = TABS[P.rol] || TABS.alumna; if (!tabs.some(t => t[0] === S.tab)) S.tab = tabs[0][0];

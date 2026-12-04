@@ -25,3 +25,17 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
 input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;width:100%}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;max-width:90%;display:none;z-index:9}
+
+/* ---- Pantalla de ingreso con foto de fondo ---- */
+body.login{background:#2a2038}
+body.login::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(40,28,60,.35),rgba(40,28,60,.72)),url(fondo.jpg) center/cover no-repeat}
+body.login .w{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.glass{width:100%;max-width:380px;padding:26px 22px;border-radius:28px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.35);color:#fff;text-align:center}
+.glass .logo{width:132px;height:132px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.glass .wel{margin:16px 0 4px;font-size:16px}
+.glass .lf{text-align:left}
+.glass label{color:rgba(255,255,255,.88)}
+.glass input{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);color:#fff}
+.glass input::placeholder{color:rgba(255,255,255,.65)}
+.glass .btn{width:100%}
+.glass .btn.s{background:rgba(255,255,255,.22);color:#fff}
