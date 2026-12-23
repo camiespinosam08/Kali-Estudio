@@ -44,6 +44,18 @@ const reservar = id => call('reservar_clase', { p_clase: id }, '¡Listo! Revisá
 const cancelar = id => call('cancelar_reserva', { p_reserva: id }, 'Reserva cancelada. No se descuenta ninguna clase.');
 const marcar = (id, e) => call('marcar_asistencia', { p_reserva: id, p_estado: e }, 'Asistencia registrada.');
 const cancelClase = id => confirm('¿Cancelar esta clase? Se avisa a las alumnas y no pierden clases.') && call('cancelar_clase', { p_clase: id }, 'Clase cancelada.');
+async function eliminar(id, serie) {
+  const args = { p_clase: id, p_serie: serie };
+  const { data: r, error } = await db.rpc('eliminar_clase', args);
+  if (error) return toast(error.message);
+  if (!r.clases) return toast('No se puede eliminar: ya tiene asistencia registrada.');
+  let m = `Se va a eliminar ${r.clases === 1 ? '1 clase' : r.clases + ' clases'}. No se puede deshacer.`;
+  if (r.alumnas) m += `\nReservas que se cancelan: ${r.alumnas}. Las alumnas no pierden clases.`;
+  if (r.omitidas) m += `\nSe conservan ${r.omitidas} con asistencia registrada.`;
+  if (!confirm(m)) return;
+  S.open = null;
+  call('eliminar_clase', { ...args, p_confirmar: true }, 'Eliminado.');
+}
 async function setRol(id, rol) { const { error } = await db.from('perfiles').update({ rol }).eq('id', id); toast(error ? error.message : 'Rol actualizado.'); }
 async function setCfg(k, val) { const { error } = await db.from('configuracion').update({ valor: val }).eq('clave', k); toast(error ? error.message : 'Parámetro guardado.'); }
 const pagar = () => call('registrar_pago', { p_alumna: v('pa'), p_plan: +v('pp'), p_monto: +v('pm'), p_metodo: v('pf') }, 'Pago registrado.');
@@ -102,7 +114,7 @@ async function lista(cl, adm) {
     h += `<div class="c"><div class="row" style="cursor:pointer" onclick="S.open=${op ? 'null' : c.id};R()"><div><div class="t">${hh(c.inicio)} · ${esc(c.tipo)}</div><div class="m">${adm && c.profesora ? esc(c.profesora) + ' · ' : ''}${c.ocupados}/${c.cupo} lugares${c.en_espera ? ' · ' + c.en_espera + ' en espera' : ''}${c.estado !== 'activa' ? ' · cancelada' : ''}</div></div><span class="tag">${op ? 'Cerrar' : 'Ver lista'}</span></div>`;
     if (op) {
       h += rs.length ? rs.map(r => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span>${esc(r.perfiles?.nombre || 'Sin nombre')}</span>${r.estado === 'reservada' ? `<span><button class="btn x" onclick="marcar(${r.id},'asistio')">Asistió</button> <button class="btn s x" onclick="marcar(${r.id},'ausente')">Ausente</button></span>` : `<span class="tag">${r.estado}</span>`}</div>`).join('') : '<p class="m">Sin reservas.</p>';
-      if (adm && c.estado === 'activa') h += `<p><button class="btn o x" onclick="cancelClase(${c.id})">Cancelar clase</button></p>`;
+      if (adm) h += `<p style="display:flex;flex-wrap:wrap;gap:6px">${c.estado === 'activa' ? `<button class="btn o x" onclick="cancelClase(${c.id})">Cancelar clase</button>` : ''}<button class="btn s x" onclick="eliminar(${c.id},false)">Eliminar esta clase</button><button class="btn s x" onclick="eliminar(${c.id},true)">Eliminar esta y las siguientes</button></p>`;
     }
     h += '</div>';
   }
